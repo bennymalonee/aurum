@@ -182,7 +182,11 @@ const TopNav = ({ onSearchClick }: { onSearchClick: () => void }) => {
         <nav className="hidden xl:flex items-center gap-6">
           <a href="#" className="text-xs font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors">Broker Health</a>
           <a href="#" className="text-xs font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors">Latency</a>
-          <a href="#" className="text-xs font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors">Global PnL</a>
+          <div className="flex items-center gap-3 px-4 py-1.5 bg-primary/5 rounded-full border border-primary/10">
+            <Cpu size={12} className="text-primary animate-pulse" />
+            <span className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant">AI Sentiment:</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-tertiary">Bullish (82%)</span>
+          </div>
         </nav>
       </div>
 
@@ -240,6 +244,29 @@ const CommandPalette = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
                 <AlertTriangle size={18} className="text-error" />
                 <span className="flex-1 text-error font-bold">Emergency Kill-Switch</span>
                 <span className="text-[10px] text-error font-bold bg-error/10 px-2 py-0.5 rounded border border-error/20">ALT+SHIFT+X</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-6 border-t border-outline-variant/10 pt-4">
+            <h3 className="px-4 py-2 text-[10px] font-black uppercase tracking-[0.2em] text-primary flex items-center gap-2">
+              <Cpu size={14} />
+              AI Suggestions
+            </h3>
+            <div className="space-y-0.5">
+              <button className="w-full flex items-center gap-4 px-4 py-3 rounded group hover:bg-primary/5 transition-colors text-left">
+                <TrendingUp size={18} className="text-tertiary" />
+                <div>
+                  <div className="text-on-surface font-medium">Optimize Gold Reversion Strategy</div>
+                  <div className="text-[10px] text-on-surface-variant uppercase font-bold">AI detected 12% potential slippage reduction</div>
+                </div>
+              </button>
+              <button className="w-full flex items-center gap-4 px-4 py-3 rounded group hover:bg-primary/5 transition-colors text-left">
+                <ShieldCheck size={18} className="text-primary" />
+                <div>
+                  <div className="text-on-surface font-medium">Update Risk Policy: Volatility Spike</div>
+                  <div className="text-[10px] text-on-surface-variant uppercase font-bold">AI recommends tightening stop-loss by 0.5%</div>
+                </div>
               </button>
             </div>
           </div>
@@ -537,6 +564,36 @@ const MarketsScreen = () => (
           </div>
         </div>
 
+        <div className="bg-surface-container-low p-6 rounded-lg border border-outline-variant/10">
+          <div className="flex items-center gap-2 mb-6 text-primary">
+            <Cpu size={18} />
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant">AI Market Sentiment</h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="space-y-2">
+              <div className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Sentiment Score</div>
+              <div className="flex items-end gap-2">
+                <div className="text-3xl font-black text-tertiary">82.4</div>
+                <div className="text-[10px] font-bold text-tertiary uppercase mb-1">Bullish</div>
+              </div>
+              <div className="h-1 bg-surface-container-lowest rounded-full overflow-hidden">
+                <div className="h-full bg-tertiary w-[82%]"></div>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">AI Confidence</div>
+              <div className="text-3xl font-black text-on-surface">94%</div>
+              <div className="text-[10px] font-bold text-on-surface-variant uppercase">High Reliability</div>
+            </div>
+            <div className="space-y-2">
+              <div className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">AI Reasoning</div>
+              <p className="text-[10px] text-on-surface-variant leading-relaxed italic">
+                "Strong institutional accumulation detected on 1H timeframe. RSI divergence suggests imminent breakout above 1855 resistance."
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div className="bg-surface-container-high rounded-lg overflow-hidden relative min-h-[400px] border border-outline-variant/5 p-8 flex flex-col">
           <div className="flex justify-between items-center mb-6 relative z-10">
             <div className="flex gap-2">
@@ -747,6 +804,54 @@ const AnalyticsScreen = () => (
         </div>
       ))}
     </div>
+
+    <div className="grid grid-cols-12 gap-6">
+      <div className="col-span-12 lg:col-span-8 bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant">AI Predictive Forecast (90D)</h3>
+          <div className="flex items-center gap-2 text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded font-bold uppercase tracking-widest">
+            <Activity size={12} />
+            Neural Projection
+          </div>
+        </div>
+        <div className="h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={[
+              { date: 'Oct', actual: 1248392, predicted: 1248392 },
+              { date: 'Nov', predicted: 1285000 },
+              { date: 'Dec', predicted: 1320000 },
+              { date: 'Jan', predicted: 1380000 },
+              { date: 'Feb', predicted: 1450000 },
+            ]}>
+              <Tooltip 
+                contentStyle={{ backgroundColor: '#1a1919', border: '1px solid rgba(242, 202, 80, 0.2)', borderRadius: '8px' }}
+                itemStyle={{ color: '#f2ca50', fontWeight: 'bold' }}
+              />
+              <Line type="monotone" dataKey="actual" stroke="#f2ca50" strokeWidth={3} dot={{ r: 4, fill: '#f2ca50' }} />
+              <Line type="monotone" dataKey="predicted" stroke="#f2ca50" strokeWidth={2} strokeDasharray="5 5" dot={{ r: 4, fill: '#f2ca50', opacity: 0.5 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+      <div className="col-span-12 lg:col-span-4 bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant mb-6">AI Confidence Score</h3>
+        <div className="flex flex-col items-center justify-center h-full pb-8">
+          <div className="relative w-40 h-40 flex items-center justify-center">
+            <svg className="w-full h-full transform -rotate-90">
+              <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-outline-variant/10" />
+              <circle cx="80" cy="80" r="70" stroke="currentColor" strokeWidth="8" fill="transparent" strokeDasharray={440} strokeDashoffset={440 * (1 - 0.88)} className="text-primary" />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-4xl font-headline font-extrabold text-on-surface">88%</span>
+              <span className="text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">High Confidence</span>
+            </div>
+          </div>
+          <p className="text-[10px] text-on-surface-variant mt-6 text-center leading-relaxed uppercase font-bold tracking-widest">
+            Based on current alpha decay and market volatility vectors.
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
 );
 
@@ -920,6 +1025,12 @@ const BotOperatorScreen = ({ isBotRunning, setIsBotRunning }: { isBotRunning: bo
         </div>
         <div className="flex gap-4">
           <button 
+            className="bg-surface-container-high text-primary px-6 py-3 rounded-sm font-bold flex items-center gap-2 hover:bg-surface-bright transition-all border border-primary/20"
+          >
+            <Cpu size={18} />
+            AI OPTIMIZE
+          </button>
+          <button 
             onClick={() => setIsBotRunning(!isBotRunning)}
             className={cn(
               "px-8 py-3 rounded-sm font-bold flex items-center gap-3 transition-all",
@@ -1008,6 +1119,28 @@ const BotOperatorScreen = ({ isBotRunning, setIsBotRunning }: { isBotRunning: bo
                   <div className="h-full bg-tertiary w-[8%]"></div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+            <div className="flex items-center gap-2 mb-6 text-primary">
+              <Cpu size={18} />
+              <h3 className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant">AI Optimization Insights</h3>
+            </div>
+            <div className="space-y-4">
+              {[
+                { label: 'Slippage Reduction', value: '1.2 bps', trend: 'Improved' },
+                { label: 'Alpha Decay', value: 'Low', trend: 'Stable' },
+                { label: 'Execution Speed', value: '8ms', trend: 'Optimal' }
+              ].map((insight) => (
+                <div key={insight.label} className="flex justify-between items-center p-3 bg-surface-container-lowest rounded border border-outline-variant/5">
+                  <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">{insight.label}</span>
+                  <div className="text-right">
+                    <div className="text-[10px] font-black uppercase text-on-surface">{insight.value}</div>
+                    <div className="text-[8px] font-bold uppercase text-tertiary">{insight.trend}</div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -2104,6 +2237,58 @@ const StrategyCard = ({ strat, isSelected, onToggle, onUpdate }: { strat: any, i
         </div>
       </div>
 
+      <div className="mt-4 border-t border-outline-variant/10 pt-4">
+        <button 
+          onClick={() => {
+            setShowParameters(!showParameters);
+            if (showHistory) setShowHistory(false);
+            if (showPerformance) setShowPerformance(false);
+          }}
+          className="w-full flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors mb-2"
+        >
+          <div className="flex items-center gap-2">
+            <Sliders size={12} />
+            <span>Strategy Parameters</span>
+          </div>
+          <ChevronRight size={14} className={cn("transition-transform", showParameters && "rotate-90")} />
+        </button>
+        
+        <AnimatePresence>
+          {showParameters && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="bg-surface-container-lowest/50 rounded-lg p-3 border border-outline-variant/10 mb-4">
+                <div className="grid grid-cols-1 gap-1.5">
+                  {strat.parameters && typeof strat.parameters === 'object' ? (
+                    Object.entries(strat.parameters).map(([key, value]) => (
+                      <div key={key} className="flex justify-between items-center p-1.5 rounded bg-surface-container-high/30 border border-outline-variant/5">
+                        <span className="text-[8px] font-bold text-on-surface-variant uppercase tracking-wider">{key}</span>
+                        <span className="text-[9px] font-black text-primary tabular-nums">{value as string}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-[9px] text-on-surface-variant italic p-1.5">
+                      {strat.parameters || 'No parameters defined.'}
+                    </div>
+                  )}
+                </div>
+                <button 
+                  onClick={() => setIsEditModalOpen(true)}
+                  className="w-full mt-3 text-[8px] font-black uppercase tracking-widest text-primary hover:text-primary/80 transition-colors flex items-center justify-center gap-1.5 py-1.5 rounded bg-primary/5 border border-primary/10"
+                >
+                  <Settings2 size={10} />
+                  Tune Parameters
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
       <AnimatePresence>
         {showPerformance && (
           <motion.div
@@ -2221,45 +2406,6 @@ const StrategyCard = ({ strat, isSelected, onToggle, onUpdate }: { strat: any, i
             </div>
           </motion.div>
         )}
-
-        {showParameters && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden mb-6"
-          >
-            <div className="bg-surface-container-lowest/50 rounded-lg p-4 border border-outline-variant/10">
-              <div className="flex justify-between items-center mb-4">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2">
-                  <Sliders size={12} />
-                  Strategy Parameters
-                </h4>
-                <button 
-                  onClick={() => setIsEditModalOpen(true)}
-                  className="text-[9px] font-black uppercase tracking-widest text-primary hover:text-primary/80 transition-colors flex items-center gap-1.5 px-2 py-1 rounded bg-primary/5 border border-primary/10"
-                >
-                  <Settings2 size={10} />
-                  Tune Logic
-                </button>
-              </div>
-              <div className="grid grid-cols-1 gap-2">
-                {strat.parameters && typeof strat.parameters === 'object' ? (
-                  Object.entries(strat.parameters).map(([key, value]) => (
-                    <div key={key} className="flex justify-between items-center p-2 rounded bg-surface-container-high/30 border border-outline-variant/5">
-                      <span className="text-[9px] font-bold text-on-surface-variant uppercase tracking-wider">{key}</span>
-                      <span className="text-[10px] font-black text-primary tabular-nums">{value as string}</span>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-[10px] text-on-surface-variant italic p-2">
-                    {strat.parameters || 'No parameters defined.'}
-                  </div>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
       </AnimatePresence>
 
       <EditParametersModal 
@@ -2281,23 +2427,6 @@ const StrategyCard = ({ strat, isSelected, onToggle, onUpdate }: { strat: any, i
           <span className={cn("text-[10px] font-bold uppercase", strat.risk === 'Low' ? "text-tertiary" : strat.risk === 'High' ? "text-error" : "text-primary")}>{strat.risk}</span>
         </div>
         <div className="flex gap-2">
-          <button 
-            onClick={() => {
-              setShowParameters(!showParameters);
-              if (showHistory) setShowHistory(false);
-              if (showPerformance) setShowPerformance(false);
-            }}
-            className={cn(
-              "flex items-center gap-2 px-3 py-1.5 rounded transition-all border",
-              showParameters 
-                ? "bg-primary/10 text-primary border-primary/30" 
-                : "bg-surface-container-high/50 text-on-surface-variant border-outline-variant/10 hover:text-on-surface hover:border-outline-variant/30"
-            )}
-            title="Strategy Parameters"
-          >
-            <Sliders size={14} />
-            <span className="text-[9px] font-black uppercase tracking-widest">Params</span>
-          </button>
           <button 
             onClick={() => {
               setShowHistory(!showHistory);
@@ -3060,7 +3189,7 @@ const StrategiesScreen = ({ setScreen }: { setScreen: (s: Screen) => void }) => 
 };
 
 const ComplianceScreen = () => (
-  <div className="max-w-4xl mx-auto space-y-8">
+  <div className="max-w-6xl mx-auto space-y-8">
     <div className="text-center space-y-4">
       <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
         <Shield size={32} />
@@ -3069,27 +3198,56 @@ const ComplianceScreen = () => (
       <p className="text-on-surface-variant font-medium">Please review and authorize the following regulatory disclosures for AURUM FX Vault access.</p>
     </div>
 
-    <div className="bg-surface-container rounded-xl border border-outline-variant/10 overflow-hidden">
-      <div className="p-8 space-y-6">
-        <section className="space-y-3">
-          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary">01. Risk Disclosure</h3>
-          <p className="text-sm text-on-surface-variant leading-relaxed">Trading foreign exchange on margin carries a high level of risk and may not be suitable for all investors. The high degree of leverage can work against you as well as for you. Before deciding to trade foreign exchange, you should carefully consider your investment objectives, level of experience, and risk appetite.</p>
-        </section>
-        <section className="space-y-3">
-          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary">02. Algorithmic Execution</h3>
-          <p className="text-sm text-on-surface-variant leading-relaxed">By enabling autonomous trading bots, you acknowledge that execution is handled by the AURUM Intelligence Engine. While the system employs advanced risk management, market conditions can lead to slippage or unexpected execution outcomes.</p>
-        </section>
-        <section className="space-y-3">
-          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary">03. Data Privacy & Security</h3>
-          <p className="text-sm text-on-surface-variant leading-relaxed">Your data is stored in the Obsidian Vault with AES-256 encryption. Access is logged and audited for institutional compliance. We do not share your trading strategies or performance data with third parties.</p>
-        </section>
-      </div>
-      <div className="bg-surface-container-lowest p-8 border-t border-outline-variant/10 flex flex-col items-center gap-6">
-        <div className="flex items-center gap-3">
-          <input type="checkbox" className="w-5 h-5 rounded border-outline-variant/30 bg-surface text-primary focus:ring-primary/20" id="agree" />
-          <label htmlFor="agree" className="text-sm font-bold text-on-surface cursor-pointer">I acknowledge and accept all institutional risk disclosures.</label>
+    <div className="grid grid-cols-12 gap-8">
+      <div className="col-span-12 lg:col-span-8 bg-surface-container rounded-xl border border-outline-variant/10 overflow-hidden">
+        <div className="p-8 space-y-6">
+          <section className="space-y-3">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary">01. Risk Disclosure</h3>
+            <p className="text-sm text-on-surface-variant leading-relaxed">Trading foreign exchange on margin carries a high level of risk and may not be suitable for all investors. The high degree of leverage can work against you as well as for you. Before deciding to trade foreign exchange, you should carefully consider your investment objectives, level of experience, and risk appetite.</p>
+          </section>
+          <section className="space-y-3">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary">02. Algorithmic Execution</h3>
+            <p className="text-sm text-on-surface-variant leading-relaxed">By enabling autonomous trading bots, you acknowledge that execution is handled by the AURUM Intelligence Engine. While the system employs advanced risk management, market conditions can lead to slippage or unexpected execution outcomes.</p>
+          </section>
+          <section className="space-y-3">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary">03. Data Privacy & Security</h3>
+            <p className="text-sm text-on-surface-variant leading-relaxed">Your data is stored in the Obsidian Vault with AES-256 encryption. Access is logged and audited for institutional compliance. We do not share your trading strategies or performance data with third parties.</p>
+          </section>
         </div>
-        <button className="w-full max-w-sm bg-primary text-on-primary py-4 rounded-sm font-bold uppercase tracking-widest hover:brightness-110 transition-all shadow-xl shadow-primary/10">Authorize Vault Access</button>
+        <div className="bg-surface-container-lowest p-8 border-t border-outline-variant/10 flex flex-col items-center gap-6">
+          <div className="flex items-center gap-3">
+            <input type="checkbox" className="w-5 h-5 rounded border-outline-variant/30 bg-surface text-primary focus:ring-primary/20" id="agree" />
+            <label htmlFor="agree" className="text-sm font-bold text-on-surface cursor-pointer">I acknowledge and accept all institutional risk disclosures.</label>
+          </div>
+          <button className="w-full max-w-sm bg-primary text-on-primary py-4 rounded-sm font-bold uppercase tracking-widest hover:brightness-110 transition-all shadow-xl shadow-primary/10">Authorize Vault Access</button>
+        </div>
+      </div>
+
+      <div className="col-span-12 lg:col-span-4 space-y-6">
+        <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+          <div className="flex items-center gap-2 mb-6">
+            <Cpu size={18} className="text-primary" />
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant">AI Compliance Monitor</h3>
+          </div>
+          <div className="space-y-4">
+            {[
+              { label: 'KYC Verification', status: 'Verified', color: 'text-tertiary' },
+              { label: 'AML Screening', status: 'Clear', color: 'text-tertiary' },
+              { label: 'Risk Profile', status: 'Institutional', color: 'text-primary' },
+              { label: 'Audit Trail', status: 'Active', color: 'text-tertiary' }
+            ].map((item) => (
+              <div key={item.label} className="flex justify-between items-center p-3 bg-surface-container-lowest rounded border border-outline-variant/5">
+                <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">{item.label}</span>
+                <span className={cn("text-[10px] font-black uppercase tracking-widest", item.color)}>{item.status}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 p-4 bg-primary/5 rounded border border-primary/10">
+            <p className="text-[10px] text-primary font-bold uppercase tracking-widest leading-relaxed">
+              AURUM AI is continuously monitoring execution vectors to ensure compliance with MiFID II and CFTC regulations.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
