@@ -39,7 +39,9 @@ import {
   ShieldCheck,
   Settings2,
   Eye,
-  ChevronLeft
+  ChevronLeft,
+  Square,
+  CheckSquare
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -256,7 +258,7 @@ const CommandPalette = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => v
 
 // --- Screen Implementations ---
 
-const DashboardScreen = () => (
+const DashboardScreen = ({ isBotRunning, setIsBotRunning }: { isBotRunning: boolean, setIsBotRunning: (b: boolean) => void }) => (
   <div className="space-y-8">
     <header className="flex justify-between items-end">
       <div>
@@ -264,8 +266,17 @@ const DashboardScreen = () => (
         <p className="text-on-surface-variant font-medium">System Integrity: <span className="text-tertiary">Optimal</span></p>
       </div>
       <div className="flex gap-3">
-        <button className="bg-gradient-to-b from-primary to-primary-container text-on-primary font-bold px-6 py-2.5 rounded-sm shadow-lg hover:brightness-110 transition-all">Start Bot</button>
-        <button className="bg-surface-container-high text-on-surface font-bold px-6 py-2.5 rounded-sm hover:bg-surface-bright transition-all">Pause Bot</button>
+        <button 
+          onClick={() => setIsBotRunning(!isBotRunning)}
+          className={cn(
+            "font-bold px-6 py-2.5 rounded-sm shadow-lg transition-all flex items-center gap-2",
+            isBotRunning ? "bg-error-container text-on-error-container" : "bg-gradient-to-b from-primary to-primary-container text-on-primary hover:brightness-110"
+          )}
+        >
+          {isBotRunning ? <Pause size={16} /> : <Play size={16} />}
+          {isBotRunning ? "Stop Bot" : "Start Bot"}
+        </button>
+        <button className="bg-surface-container-high text-on-surface font-bold px-6 py-2.5 rounded-sm hover:bg-surface-bright transition-all">Emergency Kill</button>
       </div>
     </header>
 
@@ -320,44 +331,70 @@ const DashboardScreen = () => (
         </div>
       </section>
 
-      <section className="col-span-12 lg:col-span-4 bg-surface-container-low p-6 rounded-lg flex flex-col gap-6">
-        <div className="bg-surface-container-lowest p-5 rounded border border-outline-variant/5">
-          <div className="text-xs text-on-surface-variant mb-4 font-bold uppercase tracking-widest">Max Drawdown Control</div>
-          <div className="relative h-2 bg-surface-container rounded-full overflow-hidden">
-            <div className="absolute left-0 top-0 h-full bg-primary w-[12%]"></div>
+      <section className="col-span-12 lg:col-span-4 space-y-6">
+        <div className="bg-surface-container-low p-6 rounded-lg flex flex-col gap-6">
+          <div className="bg-surface-container-lowest p-5 rounded border border-outline-variant/5">
+            <div className="text-xs text-on-surface-variant mb-4 font-bold uppercase tracking-widest">Max Drawdown Control</div>
+            <div className="relative h-2 bg-surface-container rounded-full overflow-hidden">
+              <div className="absolute left-0 top-0 h-full bg-primary w-[12%]"></div>
+            </div>
+            <div className="flex justify-between mt-3">
+              <span className="text-2xl font-bold tabular text-on-surface">1.2%</span>
+              <span className="text-xs text-on-surface-variant">Limit: 5.0%</span>
+            </div>
           </div>
-          <div className="flex justify-between mt-3">
-            <span className="text-2xl font-bold tabular text-on-surface">1.2%</span>
-            <span className="text-xs text-on-surface-variant">Limit: 5.0%</span>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center p-4 bg-surface-container rounded hover:bg-surface-container-high transition-colors cursor-pointer group">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="text-tertiary" size={18} />
+                <div>
+                  <div className="text-sm font-bold text-on-surface">OANDA Connection</div>
+                  <div className="text-[10px] text-on-surface-variant uppercase">Online & Verified</div>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-sm font-bold text-on-surface tabular">12ms</div>
+                <div className="text-[10px] text-tertiary font-bold uppercase">Stable</div>
+              </div>
+            </div>
+            <div className="flex justify-between items-center p-4 bg-surface-container rounded hover:bg-surface-container-high transition-colors cursor-pointer group">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="text-tertiary" size={18} />
+                <div>
+                  <div className="text-sm font-bold text-on-surface">IBKR Connection</div>
+                  <div className="text-[10px] text-on-surface-variant uppercase">Institutional Direct</div>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-sm font-bold text-on-surface tabular">8ms</div>
+                <div className="text-[10px] text-tertiary font-bold uppercase">Stable</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="space-y-4">
-          <div className="flex justify-between items-center p-4 bg-surface-container rounded hover:bg-surface-container-high transition-colors cursor-pointer group">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="text-tertiary" size={18} />
-              <div>
-                <div className="text-sm font-bold text-on-surface">OANDA Connection</div>
-                <div className="text-[10px] text-on-surface-variant uppercase">Online & Verified</div>
+
+        <div className="bg-surface-container-low p-6 rounded-lg">
+          <h3 className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant mb-6 flex justify-between items-center">
+            Recent Activity
+            <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded">Live</span>
+          </h3>
+          <div className="space-y-4">
+            {[
+              { type: 'trade', msg: 'AURUM_GOLD executed BUY 2.0 Lots XAU/USD', time: '2m ago', color: 'text-tertiary' },
+              { type: 'risk', msg: 'Daily Loss Limit updated to $50,000', time: '15m ago', color: 'text-primary' },
+              { type: 'system', msg: 'Weekly performance report generated', time: '1h ago', color: 'text-on-surface-variant' },
+              { type: 'trade', msg: 'SCALPER_PRO closed position +$1,240.00', time: '2h ago', color: 'text-tertiary' }
+            ].map((item, i) => (
+              <div key={i} className="flex gap-3 items-start group cursor-pointer">
+                <div className={cn("w-1.5 h-1.5 rounded-full mt-1.5 shrink-0", item.color.replace('text-', 'bg-'))}></div>
+                <div>
+                  <p className="text-xs text-on-surface font-medium leading-relaxed group-hover:text-primary transition-colors">{item.msg}</p>
+                  <span className="text-[10px] text-on-surface-variant uppercase font-bold">{item.time}</span>
+                </div>
               </div>
-            </div>
-            <div className="text-right">
-              <div className="text-sm font-bold text-on-surface tabular">12ms</div>
-              <div className="text-[10px] text-tertiary font-bold uppercase">Stable</div>
-            </div>
+            ))}
           </div>
-          <div className="flex justify-between items-center p-4 bg-surface-container rounded hover:bg-surface-container-high transition-colors cursor-pointer group">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="text-tertiary" size={18} />
-              <div>
-                <div className="text-sm font-bold text-on-surface">IBKR Connection</div>
-                <div className="text-[10px] text-on-surface-variant uppercase">Institutional Direct</div>
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="text-sm font-bold text-on-surface tabular">8ms</div>
-              <div className="text-[10px] text-tertiary font-bold uppercase">Stable</div>
-            </div>
-          </div>
+          <button className="w-full mt-6 py-2.5 text-[10px] font-black uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors border-t border-outline-variant/10 pt-4">View Full Audit Log</button>
         </div>
       </section>
 
@@ -721,6 +758,12 @@ const RiskHubScreen = () => {
     { title: 'Spread Protection', category: 'Market Quality', value: '1.5 Pips', color: 'primary', active: true }
   ]);
 
+  const [aiInsights, setAiInsights] = useState([
+    "Current volatility in XAU/USD suggests increasing Spread Protection to 2.0 Pips.",
+    "Aggregate exposure is approaching 85% of Daily Loss Limit. Consider scaling down positions.",
+    "Max Drawdown policy is highly restrictive for current market regime. Suggest 6.5% buffer."
+  ]);
+
   return (
     <div className="space-y-10">
       <header className="flex justify-between items-end">
@@ -746,78 +789,128 @@ const RiskHubScreen = () => {
       </header>
 
       <div className="grid grid-cols-12 gap-6">
-        {[
-          { label: 'Current Daily Loss', value: '-$12,402.50', usage: '24.8%', icon: BarChart3, color: 'primary' },
-          { label: 'Max Equity Drawdown', value: '4.12%', usage: '82.4%', icon: TrendingUp, color: 'error', valColor: 'text-error' },
-          { label: 'Aggregate Position Size', value: '3.5 Lots', usage: '35%', icon: Zap, color: 'tertiary' }
-        ].map((card) => (
-          <div key={card.label} className="col-span-12 lg:col-span-4 bg-surface-container-low p-6 rounded-xl border border-outline-variant/10 relative overflow-hidden group">
-            <div className="flex justify-between items-start mb-6 relative z-10">
-              <div className="p-3 bg-surface-container-lowest rounded-lg">
-                <card.icon className={cn(card.color === 'primary' ? 'text-primary' : card.color === 'error' ? 'text-error' : 'text-tertiary')} size={24} />
+        <div className="col-span-12 lg:col-span-8 space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { label: 'Current Daily Loss', value: '-$12,402.50', usage: '24.8%', icon: BarChart3, color: 'primary' },
+              { label: 'Max Equity Drawdown', value: '4.12%', usage: '82.4%', icon: TrendingUp, color: 'error', valColor: 'text-error' },
+              { label: 'Aggregate Position Size', value: '3.5 Lots', usage: '35%', icon: Zap, color: 'tertiary' }
+            ].map((card) => (
+              <div key={card.label} className="bg-surface-container-low p-6 rounded-xl border border-outline-variant/10 relative overflow-hidden group">
+                <div className="flex justify-between items-start mb-6 relative z-10">
+                  <div className="p-3 bg-surface-container-lowest rounded-lg">
+                    <card.icon className={cn(card.color === 'primary' ? 'text-primary' : card.color === 'error' ? 'text-error' : 'text-tertiary')} size={24} />
+                  </div>
+                  <span className="text-[10px] font-bold text-on-surface-variant bg-surface-container-lowest px-2 py-1 rounded uppercase">Live Metrics</span>
+                </div>
+                <div className="text-on-surface-variant text-sm font-semibold mb-1">{card.label}</div>
+                <div className={cn("text-4xl font-headline font-black tabular mb-6", card.valColor || "text-on-surface")}>{card.value}</div>
+                <div className="space-y-3 relative z-10">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-on-surface-variant uppercase font-bold tracking-widest">Threshold Usage</span>
+                    <span className="text-on-surface font-bold tabular">{card.usage}</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
+                    <div className={cn("h-full transition-all duration-1000", card.color === 'primary' ? 'bg-primary' : card.color === 'error' ? 'bg-error' : 'bg-tertiary')} style={{ width: card.usage }}></div>
+                  </div>
+                </div>
               </div>
-              <span className="text-[10px] font-bold text-on-surface-variant bg-surface-container-lowest px-2 py-1 rounded uppercase">Live Metrics</span>
+            ))}
+          </div>
+
+          <section>
+            <h2 className="font-headline text-xl font-bold text-on-surface mb-6 flex items-center gap-3">
+              <span className="w-1.5 h-6 bg-primary rounded-full"></span>
+              Active Policy Controls
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {policies.map((policy, idx) => (
+                <div key={policy.title} 
+                  onClick={() => {
+                    const newPolicies = [...policies];
+                    newPolicies[idx].active = !newPolicies[idx].active;
+                    setPolicies(newPolicies);
+                  }}
+                  className={cn(
+                  "bg-surface-container p-5 rounded-xl border-l-2 shadow-lg hover:bg-surface-bright transition-all cursor-pointer group",
+                  policy.color === 'primary' ? 'border-primary' : 'border-error'
+                )}>
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <div className={cn("text-[10px] font-bold uppercase tracking-widest mb-1", policy.color === 'primary' ? 'text-primary' : 'text-error')}>{policy.category}</div>
+                      <h3 className="text-lg font-bold text-on-surface">{policy.title}</h3>
+                    </div>
+                    <div className={cn("w-10 h-6 rounded-full flex items-center px-1 transition-colors", policy.active ? (policy.color === 'primary' ? 'bg-primary/20' : 'bg-error/20') : "bg-surface-container-high")}>
+                      <div className={cn("w-4 h-4 rounded-full transition-transform", policy.active ? (policy.color === 'primary' ? 'bg-primary' : 'bg-error') : "bg-on-surface-variant", policy.active ? "translate-x-4" : "translate-x-0")}></div>
+                    </div>
+                  </div>
+                  <div className="bg-surface-container-lowest p-4 rounded-lg mb-4 flex justify-between items-center">
+                    <span className="text-on-surface-variant text-sm font-medium">Target Threshold</span>
+                    <span className="text-on-surface font-black tabular font-headline">{policy.value}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">
+                    <History size={12} />
+                    Last changed 14 days ago by Admin
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="text-on-surface-variant text-sm font-semibold mb-1">{card.label}</div>
-            <div className={cn("text-4xl font-headline font-black tabular mb-6", card.valColor || "text-on-surface")}>{card.value}</div>
-            <div className="space-y-3 relative z-10">
-              <div className="flex justify-between text-xs">
-                <span className="text-on-surface-variant uppercase font-bold tracking-widest">Threshold Usage</span>
-                <span className="text-on-surface font-bold tabular">{card.usage}</span>
+          </section>
+        </div>
+
+        <div className="col-span-12 lg:col-span-4 space-y-6">
+          <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-primary/10 text-primary rounded">
+                <Cpu size={20} />
               </div>
-              <div className="w-full h-1.5 bg-surface-container-lowest rounded-full overflow-hidden">
-                <div className={cn("h-full transition-all duration-1000", card.color === 'primary' ? 'bg-primary' : card.color === 'error' ? 'bg-error' : 'bg-tertiary')} style={{ width: card.usage }}></div>
-              </div>
+              <h3 className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant">AI Risk Insights</h3>
+            </div>
+            
+            <div className="space-y-4">
+              {aiInsights.map((insight, i) => (
+                <div key={i} className="p-4 bg-surface-container-lowest rounded border-l-2 border-primary/30 flex gap-3 group hover:bg-surface-bright transition-all">
+                  <div className="mt-1">
+                    <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></div>
+                  </div>
+                  <p className="text-[11px] text-on-surface leading-relaxed font-medium">{insight}</p>
+                </div>
+              ))}
+            </div>
+            
+            <button className="w-full mt-8 py-3 bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest rounded hover:bg-primary/20 transition-all flex items-center justify-center gap-2">
+              <Activity size={14} />
+              Recalculate Risk Vectors
+            </button>
+          </div>
+
+          <div className="bg-surface-container p-6 rounded-xl border border-outline-variant/10">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant mb-6">Exposure by Asset</h3>
+            <div className="space-y-6">
+              {[
+                { asset: 'XAU/USD', exposure: 65, color: 'bg-tertiary' },
+                { asset: 'EUR/USD', exposure: 20, color: 'bg-primary' },
+                { asset: 'GBP/USD', exposure: 15, color: 'bg-surface-container-highest' }
+              ].map(item => (
+                <div key={item.asset} className="space-y-2">
+                  <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest">
+                    <span className="text-on-surface">{item.asset}</span>
+                    <span className="text-on-surface-variant">{item.exposure}%</span>
+                  </div>
+                  <div className="w-full h-1 bg-surface-container-lowest rounded-full overflow-hidden">
+                    <div className={cn("h-full", item.color)} style={{ width: `${item.exposure}%` }}></div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-        ))}
-      </div>
-
-      <section>
-        <h2 className="font-headline text-xl font-bold text-on-surface mb-6 flex items-center gap-3">
-          <span className="w-1.5 h-6 bg-primary rounded-full"></span>
-          Active Policy Controls
-        </h2>
-        <div className="grid grid-cols-12 gap-6">
-          {policies.map((policy, idx) => (
-            <div key={policy.title} 
-              onClick={() => {
-                const newPolicies = [...policies];
-                newPolicies[idx].active = !newPolicies[idx].active;
-                setPolicies(newPolicies);
-              }}
-              className={cn(
-              "col-span-12 md:col-span-6 xl:col-span-4 bg-surface-container p-5 rounded-xl border-l-2 shadow-lg hover:bg-surface-bright transition-all cursor-pointer group",
-              policy.color === 'primary' ? 'border-primary' : 'border-error'
-            )}>
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <div className={cn("text-[10px] font-bold uppercase tracking-widest mb-1", policy.color === 'primary' ? 'text-primary' : 'text-error')}>{policy.category}</div>
-                  <h3 className="text-lg font-bold text-on-surface">{policy.title}</h3>
-                </div>
-                <div className={cn("w-10 h-6 rounded-full flex items-center px-1 transition-colors", policy.active ? (policy.color === 'primary' ? 'bg-primary/20' : 'bg-error/20') : "bg-surface-container-high")}>
-                  <div className={cn("w-4 h-4 rounded-full transition-transform", policy.active ? (policy.color === 'primary' ? 'bg-primary' : 'bg-error') : "bg-on-surface-variant", policy.active ? "translate-x-4" : "translate-x-0")}></div>
-                </div>
-              </div>
-              <div className="bg-surface-container-lowest p-4 rounded-lg mb-4 flex justify-between items-center">
-                <span className="text-on-surface-variant text-sm font-medium">Target Threshold</span>
-                <span className="text-on-surface font-black tabular font-headline">{policy.value}</span>
-              </div>
-              <div className="flex items-center gap-2 text-[10px] text-on-surface-variant font-bold uppercase tracking-widest">
-                <History size={12} />
-                Last changed 14 days ago by Admin
-              </div>
-            </div>
-          ))}
         </div>
-      </section>
+      </div>
     </div>
   );
 };
 
-const BotOperatorScreen = () => {
-  const [isBotRunning, setIsBotRunning] = useState(false);
-  
+const BotOperatorScreen = ({ isBotRunning, setIsBotRunning }: { isBotRunning: boolean, setIsBotRunning: (b: boolean) => void }) => {
   return (
     <div className="space-y-8">
       <header className="flex justify-between items-center">
@@ -935,59 +1028,97 @@ const BotOperatorScreen = () => {
   );
 };
 
-const AuditLogScreen = () => (
-  <div className="space-y-8">
-    <header className="flex justify-between items-center">
-      <div>
-        <h1 className="font-headline text-3xl font-extrabold tracking-tighter text-on-surface uppercase">Trade Audit</h1>
-        <p className="text-on-surface-variant text-sm font-medium uppercase tracking-widest">Immutable Transaction Ledger</p>
-      </div>
-      <button className="bg-surface-container-high text-on-surface px-6 py-2.5 rounded-sm font-bold flex items-center gap-2 hover:bg-surface-bright transition-all">
-        <Download size={16} />
-        EXPORT CSV
-      </button>
-    </header>
+const AuditLogScreen = () => {
+  const [logs, setLogs] = useState([
+    { time: '2024-03-27 12:34:15', asset: 'XAU/USD', type: 'BUY', size: '2.00', price: '1850.44', pnl: '+$420.00', status: 'FILLED' },
+    { time: '2024-03-27 11:12:01', asset: 'EUR/USD', type: 'SELL', size: '1.50', price: '1.0842', pnl: '-$12.40', status: 'FILLED' },
+    { time: '2024-03-27 10:45:32', asset: 'GBP/USD', type: 'BUY', size: '0.50', price: '1.2654', pnl: '+$142.00', status: 'FILLED' },
+    { time: '2024-03-27 09:20:11', asset: 'XAU/USD', type: 'SELL', size: '1.00', price: '1848.12', pnl: '+$890.00', status: 'FILLED' },
+    { time: '2024-03-27 08:15:00', asset: 'USD/JPY', type: 'BUY', size: '3.00', price: '149.21', pnl: '-$240.00', status: 'FILLED' }
+  ]);
+  const [search, setSearch] = useState('');
 
-    <div className="bg-surface-container rounded-xl border border-outline-variant/10 overflow-hidden">
-      <table className="w-full text-left border-collapse">
-        <thead>
-          <tr className="bg-surface-container-lowest border-b border-outline-variant/15">
-            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Timestamp</th>
-            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Asset</th>
-            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Type</th>
-            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Size</th>
-            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Price</th>
-            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">PnL</th>
-            <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant text-right">Status</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-outline-variant/5">
-          {[
-            { time: '2024-03-27 12:34:15', asset: 'XAU/USD', type: 'BUY', size: '2.00', price: '1850.44', pnl: '+$420.00', status: 'FILLED' },
-            { time: '2024-03-27 11:12:01', asset: 'EUR/USD', type: 'SELL', size: '1.50', price: '1.0842', pnl: '-$12.40', status: 'FILLED' },
-            { time: '2024-03-27 10:45:32', asset: 'GBP/USD', type: 'BUY', size: '0.50', price: '1.2654', pnl: '+$142.00', status: 'FILLED' },
-            { time: '2024-03-27 09:20:11', asset: 'XAU/USD', type: 'SELL', size: '1.00', price: '1848.12', pnl: '+$890.00', status: 'FILLED' },
-            { time: '2024-03-27 08:15:00', asset: 'USD/JPY', type: 'BUY', size: '3.00', price: '149.21', pnl: '-$240.00', status: 'FILLED' }
-          ].map((trade, i) => (
-            <tr key={i} className="hover:bg-surface-container-high transition-colors group cursor-default">
-              <td className="px-6 py-4 text-xs font-mono text-on-surface-variant">{trade.time}</td>
-              <td className="px-6 py-4 text-xs font-bold text-on-surface">{trade.asset}</td>
-              <td className="px-6 py-4">
-                <span className={cn("text-[10px] font-black px-2 py-0.5 rounded", trade.type === 'BUY' ? "bg-tertiary/10 text-tertiary" : "bg-error/10 text-error")}>{trade.type}</span>
-              </td>
-              <td className="px-6 py-4 text-xs font-mono text-on-surface tabular">{trade.size}</td>
-              <td className="px-6 py-4 text-xs font-mono text-on-surface tabular">{trade.price}</td>
-              <td className={cn("px-6 py-4 text-xs font-bold tabular", trade.pnl.startsWith('+') ? "text-tertiary" : "text-error")}>{trade.pnl}</td>
-              <td className="px-6 py-4 text-right">
-                <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">{trade.status}</span>
-              </td>
+  const filteredLogs = logs.filter(log => 
+    log.asset.toLowerCase().includes(search.toLowerCase()) ||
+    log.type.toLowerCase().includes(search.toLowerCase()) ||
+    log.status.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const handleExport = () => {
+    const csvContent = "data:text/csv;charset=utf-8," 
+      + ["Timestamp,Asset,Type,Size,Price,PnL,Status", ...filteredLogs.map(l => `${l.time},${l.asset},${l.type},${l.size},${l.price},${l.pnl},${l.status}`)].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `audit_log_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  return (
+    <div className="space-y-8">
+      <header className="flex justify-between items-center">
+        <div>
+          <h1 className="font-headline text-3xl font-extrabold tracking-tighter text-on-surface uppercase">Trade Audit</h1>
+          <p className="text-on-surface-variant text-sm font-medium uppercase tracking-widest">Immutable Transaction Ledger</p>
+        </div>
+        <div className="flex gap-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" size={16} />
+            <input 
+              type="text" 
+              placeholder="Search logs..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="bg-surface-container-high border border-outline-variant/20 rounded-sm pl-10 pr-4 py-2.5 text-xs text-on-surface focus:outline-none focus:border-primary w-64"
+            />
+          </div>
+          <button 
+            onClick={handleExport}
+            className="bg-surface-container-high text-on-surface px-6 py-2.5 rounded-sm font-bold flex items-center gap-2 hover:bg-surface-bright transition-all"
+          >
+            <Download size={16} />
+            EXPORT CSV
+          </button>
+        </div>
+      </header>
+
+      <div className="bg-surface-container rounded-xl border border-outline-variant/10 overflow-hidden">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-surface-container-lowest border-b border-outline-variant/15">
+              <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Timestamp</th>
+              <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Asset</th>
+              <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Type</th>
+              <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Size</th>
+              <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">Price</th>
+              <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant">PnL</th>
+              <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-on-surface-variant text-right">Status</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-outline-variant/5">
+            {filteredLogs.map((trade, i) => (
+              <tr key={i} className="hover:bg-surface-container-high transition-colors group cursor-default">
+                <td className="px-6 py-4 text-xs font-mono text-on-surface-variant">{trade.time}</td>
+                <td className="px-6 py-4 text-xs font-bold text-on-surface">{trade.asset}</td>
+                <td className="px-6 py-4">
+                  <span className={cn("text-[10px] font-black px-2 py-0.5 rounded", trade.type === 'BUY' ? "bg-tertiary/10 text-tertiary" : "bg-error/10 text-error")}>{trade.type}</span>
+                </td>
+                <td className="px-6 py-4 text-xs font-mono text-on-surface tabular">{trade.size}</td>
+                <td className="px-6 py-4 text-xs font-mono text-on-surface tabular">{trade.price}</td>
+                <td className={cn("px-6 py-4 text-xs font-bold tabular", trade.pnl.startsWith('+') ? "text-tertiary" : "text-error")}>{trade.pnl}</td>
+                <td className="px-6 py-4 text-right">
+                  <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">{trade.status}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const BrokerScreen = () => (
   <div className="space-y-8">
@@ -1332,12 +1463,493 @@ const CreateStrategyModal = ({ isOpen, onClose, onCreate }: { isOpen: boolean, o
   );
 };
 
-const StrategyCard = ({ strat, isSelected, onToggle }: { strat: any, isSelected: boolean, onToggle: (name: string) => void }) => {
+const EditParametersModal = ({ isOpen, onClose, onSave, strat }: { isOpen: boolean, onClose: () => void, onSave: (params: any) => void, strat: any }) => {
+  const [params, setParams] = useState(strat?.parameters || {});
+
+  useEffect(() => {
+    if (strat?.parameters) {
+      setParams(strat.parameters);
+    }
+  }, [strat]);
+
+  if (!isOpen) return null;
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave(params);
+    onClose();
+  };
+
+  const updateParam = (key: string, value: string) => {
+    setParams({ ...params, [key]: value });
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      >
+        <motion.div 
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.9, opacity: 0, y: 20 }}
+          className="bg-surface-container border border-outline-variant/20 rounded-xl w-full max-w-md overflow-hidden shadow-2xl"
+        >
+          <div className="p-6 border-b border-outline-variant/10 flex justify-between items-center bg-surface-container-high">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
+                <Sliders size={20} />
+              </div>
+              <div>
+                <h2 className="text-lg font-black uppercase tracking-tighter text-on-surface">Tune Parameters</h2>
+                <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest">{strat.name}</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="text-on-surface-variant hover:text-on-surface transition-colors">
+              <X size={24} />
+            </button>
+          </div>
+          
+          <form onSubmit={handleSave} className="p-8 space-y-6">
+            <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+              {Object.entries(params).map(([key, value]) => (
+                <div key={key} className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant">{key}</label>
+                  <input 
+                    type="text" 
+                    value={value as string}
+                    onChange={e => updateParam(key, e.target.value)}
+                    className="w-full bg-surface-container-lowest border border-outline-variant/20 rounded p-4 text-on-surface focus:outline-none focus:border-primary transition-all font-medium text-sm"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-4 pt-4">
+              <button 
+                type="button"
+                onClick={onClose}
+                className="flex-1 px-6 py-3 rounded bg-surface-container-high text-on-surface text-[10px] font-black uppercase tracking-widest hover:bg-surface-bright transition-all"
+              >
+                Cancel
+              </button>
+              <button 
+                type="submit"
+                className="flex-1 px-6 py-3 rounded bg-primary text-on-primary text-[10px] font-black uppercase tracking-widest hover:brightness-110 transition-all shadow-lg shadow-primary/20"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
+const BacktestModal = ({ isOpen, onClose, strat }: { isOpen: boolean, onClose: () => void, strat: any }) => {
+  const [config, setConfig] = useState({
+    startDate: '2026-01-01',
+    endDate: '2026-03-27',
+    initialCapital: '10000',
+    leverage: '10'
+  });
+  const [isBacktesting, setIsBacktesting] = useState(false);
+  const [results, setResults] = useState<any>(null);
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  if (!isOpen) return null;
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {};
+    if (!config.startDate) newErrors.startDate = 'Required';
+    if (!config.endDate) newErrors.endDate = 'Required';
+    if (new Date(config.startDate) >= new Date(config.endDate)) newErrors.endDate = 'Must be after start';
+    if (parseFloat(config.initialCapital) <= 0) newErrors.initialCapital = 'Must be > 0';
+    if (parseFloat(config.leverage) <= 0) newErrors.leverage = 'Must be > 0';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const runBacktest = async () => {
+    if (!validate()) return;
+    setIsBacktesting(true);
+    setResults(null);
+    
+    // Simulate backtest delay
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    
+    // Generate simulated results influenced by leverage and strategy
+    const riskFactor = strat.risk === 'High' ? 2 : strat.risk === 'Medium' ? 1.2 : 0.8;
+    const leverageNum = parseFloat(config.leverage);
+    
+    const winRate = (55 + Math.random() * 25).toFixed(1);
+    const pnl = ((Math.random() * 20 - 5) * riskFactor * (leverageNum / 10)).toFixed(2);
+    const sharpe = (0.8 + Math.random() * 2).toFixed(2);
+    const drawdown = (2 + Math.random() * 15 * riskFactor).toFixed(1);
+    
+    const initialCap = parseFloat(config.initialCapital);
+    const equityCurve = Array.from({ length: 30 }, (_, i) => {
+      const prevY = i === 0 ? initialCap : 0; // placeholder logic
+      return { 
+        x: i, 
+        y: initialCap * (1 + (parseFloat(pnl) / 100) * (i / 30) + (Math.random() * 0.05 - 0.02)),
+        drawdown: Math.random() * parseFloat(drawdown)
+      };
+    });
+    
+    setResults({
+      winRate,
+      pnl,
+      sharpe,
+      drawdown,
+      equityCurve,
+      trades: Array.from({ length: 12 }, (_, i) => ({
+        id: i + 1,
+        type: Math.random() > 0.5 ? 'Long' : 'Short',
+        entry: (1.0800 + Math.random() * 0.02).toFixed(4),
+        exit: (1.0800 + Math.random() * 0.02).toFixed(4),
+        pnl: (Math.random() * 2 - 0.8).toFixed(2) + '%',
+        time: `2026-03-${String(10 + i).padStart(2, '0')} ${String(9 + i % 8).padStart(2, '0')}:00`
+      }))
+    });
+    setIsBacktesting(false);
+  };
+
+  const handleExportPDF = () => {
+    if (!results) return;
+    const report = `
+AURUM FX VAULT - BACKTEST REPORT
+--------------------------------
+Strategy: ${strat.name}
+Period: ${config.startDate} to ${config.endDate}
+Initial Capital: $${config.initialCapital}
+Leverage: ${config.leverage}x
+
+SUMMARY METRICS
+---------------
+Total Return: ${results.pnl}%
+Win Rate: ${results.winRate}%
+Sharpe Ratio: ${results.sharpe}
+Max Drawdown: ${results.drawdown}%
+
+TRADE LOG EXCERPT
+-----------------
+${results.trades.slice(0, 5).map((t: any) => `[${t.time}] ${t.type} | PnL: ${t.pnl}`).join('\n')}
+
+Generated on: ${new Date().toLocaleString()}
+    `;
+    const blob = new Blob([report], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `backtest_report_${strat.name.toLowerCase().replace(/\s+/g, '_')}.txt`;
+    link.click();
+  };
+
+  const [activeTab, setActiveTab] = useState<'metrics' | 'trades' | 'drawdown'>('metrics');
+
+  return (
+    <AnimatePresence>
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      >
+        <motion.div 
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.9, opacity: 0, y: 20 }}
+          className="bg-surface-container border border-outline-variant/20 rounded-xl w-full max-w-2xl overflow-hidden shadow-2xl"
+        >
+          <div className="p-6 border-b border-outline-variant/10 flex justify-between items-center bg-surface-container-high">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
+                <FlaskConical size={20} />
+              </div>
+              <div>
+                <h2 className="text-lg font-black uppercase tracking-tighter text-on-surface">Backtest Strategy</h2>
+                <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest">{strat.name}</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="text-on-surface-variant hover:text-on-surface transition-colors">
+              <X size={24} />
+            </button>
+          </div>
+          
+          <div className="p-8 grid grid-cols-12 gap-8">
+            <div className="col-span-12 md:col-span-5 space-y-6">
+              <div className="space-y-4">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary">Configuration</h4>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-bold text-on-surface-variant uppercase">Start Date</label>
+                      <input 
+                        type="date" 
+                        value={config.startDate}
+                        onChange={e => setConfig({ ...config, startDate: e.target.value })}
+                        className={cn(
+                          "w-full bg-surface-container-lowest border rounded p-2 text-[11px] text-on-surface focus:outline-none focus:border-primary",
+                          errors.startDate ? "border-error" : "border-outline-variant/20"
+                        )}
+                      />
+                      {errors.startDate && <p className="text-[8px] text-error font-bold uppercase">{errors.startDate}</p>}
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-bold text-on-surface-variant uppercase">End Date</label>
+                      <input 
+                        type="date" 
+                        value={config.endDate}
+                        onChange={e => setConfig({ ...config, endDate: e.target.value })}
+                        className={cn(
+                          "w-full bg-surface-container-lowest border rounded p-2 text-[11px] text-on-surface focus:outline-none focus:border-primary",
+                          errors.endDate ? "border-error" : "border-outline-variant/20"
+                        )}
+                      />
+                      {errors.endDate && <p className="text-[8px] text-error font-bold uppercase">{errors.endDate}</p>}
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[9px] font-bold text-on-surface-variant uppercase">Initial Capital ($)</label>
+                    <input 
+                      type="number" 
+                      value={config.initialCapital}
+                      onChange={e => setConfig({ ...config, initialCapital: e.target.value })}
+                      className={cn(
+                        "w-full bg-surface-container-lowest border rounded p-2 text-[11px] text-on-surface focus:outline-none focus:border-primary",
+                        errors.initialCapital ? "border-error" : "border-outline-variant/20"
+                      )}
+                    />
+                    {errors.initialCapital && <p className="text-[8px] text-error font-bold uppercase">{errors.initialCapital}</p>}
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[9px] font-bold text-on-surface-variant uppercase">Leverage (x)</label>
+                    <input 
+                      type="number" 
+                      value={config.leverage}
+                      onChange={e => setConfig({ ...config, leverage: e.target.value })}
+                      className={cn(
+                        "w-full bg-surface-container-lowest border rounded p-2 text-[11px] text-on-surface focus:outline-none focus:border-primary",
+                        errors.leverage ? "border-error" : "border-outline-variant/20"
+                      )}
+                    />
+                    {errors.leverage && <p className="text-[8px] text-error font-bold uppercase">{errors.leverage}</p>}
+                  </div>
+                </div>
+              </div>
+              
+              <button 
+                onClick={runBacktest}
+                disabled={isBacktesting}
+                className="w-full bg-primary text-on-primary py-3 rounded font-black text-[10px] uppercase tracking-widest hover:brightness-110 transition-all shadow-lg shadow-primary/20 disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isBacktesting ? (
+                  <>
+                    <Activity size={14} className="animate-spin" />
+                    Simulating...
+                  </>
+                ) : (
+                  <>
+                    <Play size={14} />
+                    Run Simulation
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="col-span-12 md:col-span-7 bg-surface-container-lowest/50 rounded-lg border border-outline-variant/10 p-6 flex flex-col min-h-[400px]">
+              {!results && !isBacktesting && (
+                <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant mx-auto">
+                    <BarChart3 size={32} />
+                  </div>
+                  <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Awaiting Simulation Parameters</p>
+                </div>
+              )}
+
+              {isBacktesting && (
+                <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 w-full max-w-xs mx-auto">
+                  <div className="relative w-full h-1 bg-surface-container-high rounded-full overflow-hidden">
+                    <motion.div 
+                      initial={{ left: '-100%' }}
+                      animate={{ left: '100%' }}
+                      transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+                      className="absolute top-0 bottom-0 w-1/2 bg-primary"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-primary animate-pulse">Processing Tick Data</p>
+                    <p className="text-[8px] text-on-surface-variant uppercase font-bold tracking-widest">Analyzing {strat.name} Logic</p>
+                  </div>
+                </div>
+              )}
+
+              {results && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="w-full flex flex-col flex-1"
+                >
+                  <div className="flex gap-4 mb-6 border-b border-outline-variant/10">
+                    <button 
+                      onClick={() => setActiveTab('metrics')}
+                      className={cn(
+                        "pb-2 text-[10px] font-black uppercase tracking-widest transition-all border-b-2",
+                        activeTab === 'metrics' ? "text-primary border-primary" : "text-on-surface-variant border-transparent hover:text-on-surface"
+                      )}
+                    >
+                      Metrics
+                    </button>
+                    <button 
+                      onClick={() => setActiveTab('trades')}
+                      className={cn(
+                        "pb-2 text-[10px] font-black uppercase tracking-widest transition-all border-b-2",
+                        activeTab === 'trades' ? "text-primary border-primary" : "text-on-surface-variant border-transparent hover:text-on-surface"
+                      )}
+                    >
+                      Trade Log
+                    </button>
+                    <button 
+                      onClick={() => setActiveTab('drawdown')}
+                      className={cn(
+                        "pb-2 text-[10px] font-black uppercase tracking-widest transition-all border-b-2",
+                        activeTab === 'drawdown' ? "text-primary border-primary" : "text-on-surface-variant border-transparent hover:text-on-surface"
+                      )}
+                    >
+                      Drawdown
+                    </button>
+                    <button 
+                      onClick={handleExportPDF}
+                      className="ml-auto pb-2 text-[10px] font-black uppercase tracking-widest text-tertiary hover:brightness-110 flex items-center gap-1.5"
+                    >
+                      <Download size={12} />
+                      Export Report
+                    </button>
+                  </div>
+
+                  {activeTab === 'metrics' && (
+                    <div className="space-y-6 flex-1">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-surface-container-high/30 p-4 rounded border border-outline-variant/10">
+                          <p className="text-[8px] font-bold text-on-surface-variant uppercase mb-1">Total Return</p>
+                          <p className={cn("text-xl font-black tabular-nums", parseFloat(results.pnl) >= 0 ? "text-tertiary" : "text-error")}>
+                            {parseFloat(results.pnl) >= 0 ? '+' : ''}{results.pnl}%
+                          </p>
+                        </div>
+                        <div className="bg-surface-container-high/30 p-4 rounded border border-outline-variant/10">
+                          <p className="text-[8px] font-bold text-on-surface-variant uppercase mb-1">Win Rate</p>
+                          <p className="text-xl font-black text-on-surface tabular-nums">{results.winRate}%</p>
+                        </div>
+                        <div className="bg-surface-container-high/30 p-4 rounded border border-outline-variant/10">
+                          <p className="text-[8px] font-bold text-on-surface-variant uppercase mb-1">Sharpe Ratio</p>
+                          <p className="text-xl font-black text-primary tabular-nums">{results.sharpe}</p>
+                        </div>
+                        <div className="bg-surface-container-high/30 p-4 rounded border border-outline-variant/10">
+                          <p className="text-[8px] font-bold text-on-surface-variant uppercase mb-1">Max Drawdown</p>
+                          <p className="text-xl font-black text-error tabular-nums">{results.drawdown}%</p>
+                        </div>
+                      </div>
+
+                      <div className="h-40 w-full bg-surface-container-lowest/30 rounded p-2 border border-outline-variant/5">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={results.equityCurve}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} opacity={0.1} />
+                            <Tooltip 
+                              contentStyle={{ backgroundColor: '#121212', border: '1px solid #333', fontSize: '10px' }}
+                              formatter={(value: any) => [`$${parseFloat(value).toLocaleString()}`, 'Equity']}
+                            />
+                            <Line 
+                              type="monotone" 
+                              dataKey="y" 
+                              stroke="#00FF00" 
+                              strokeWidth={2} 
+                              dot={false} 
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === 'drawdown' && (
+                    <div className="flex-1 space-y-4">
+                      <div className="h-64 w-full bg-surface-container-lowest/30 rounded p-4 border border-outline-variant/5">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <AreaChart data={results.equityCurve}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} opacity={0.1} />
+                            <Tooltip 
+                              contentStyle={{ backgroundColor: '#121212', border: '1px solid #333', fontSize: '10px' }}
+                              formatter={(value: any) => [`${parseFloat(value).toFixed(2)}%`, 'Drawdown']}
+                            />
+                            <Area 
+                              type="monotone" 
+                              dataKey="drawdown" 
+                              stroke="#FF4444" 
+                              fill="#FF4444" 
+                              fillOpacity={0.2}
+                            />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <p className="text-[10px] text-on-surface-variant uppercase font-bold text-center">Historical Drawdown Analysis</p>
+                    </div>
+                  )}
+
+                  {activeTab === 'trades' && (
+                    <div className="flex-1 overflow-y-auto max-h-[300px] custom-scrollbar pr-2">
+                      <table className="w-full text-left">
+                        <thead>
+                          <tr className="text-[8px] font-black uppercase text-on-surface-variant border-b border-outline-variant/10">
+                            <th className="py-2">Time</th>
+                            <th className="py-2">Type</th>
+                            <th className="py-2 text-right">PnL</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-outline-variant/5">
+                          {results.trades.map((trade: any) => (
+                            <tr key={trade.id} className="text-[10px] font-medium">
+                              <td className="py-3 text-on-surface-variant">{trade.time}</td>
+                              <td className="py-3">
+                                <span className={cn(
+                                  "px-1.5 py-0.5 rounded text-[8px] font-black uppercase",
+                                  trade.type === 'Long' ? "bg-tertiary/10 text-tertiary" : "bg-primary/10 text-primary"
+                                )}>
+                                  {trade.type}
+                                </span>
+                              </td>
+                              <td className={cn("py-3 text-right font-bold tabular", trade.pnl.startsWith('+') ? "text-tertiary" : "text-error")}>
+                                {trade.pnl}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
+const StrategyCard = ({ strat, isSelected, onToggle, onUpdate }: { strat: any, isSelected: boolean, onToggle: (name: string) => void, onUpdate?: (name: string, params: any) => void }) => {
   const [showHistory, setShowHistory] = useState(false);
   const [showPerformance, setShowPerformance] = useState(false);
   const [showParameters, setShowParameters] = useState(false);
   const [timeframe, setTimeframe] = useState<'7d' | '30d' | '90d'>('7d');
   const [showConfirm, setShowConfirm] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isBacktestModalOpen, setIsBacktestModalOpen] = useState(false);
 
   const handleToggleClick = () => {
     if (!isSelected) {
@@ -1392,6 +2004,17 @@ const StrategyCard = ({ strat, isSelected, onToggle }: { strat: any, isSelected:
 
       <div className="flex justify-between items-start mb-6">
         <div className="flex items-center gap-3">
+          <button 
+            onClick={() => onToggle(strat.name)}
+            className={cn(
+              "w-6 h-6 rounded flex items-center justify-center transition-all border",
+              isSelected 
+                ? "bg-primary border-primary text-on-primary shadow-lg shadow-primary/20" 
+                : "bg-surface-container-lowest border-outline-variant/20 text-on-surface-variant hover:border-primary/30"
+            )}
+          >
+            {isSelected ? <CheckSquare size={14} /> : <Square size={14} />}
+          </button>
           <div className="w-10 h-10 rounded bg-surface-container-lowest flex items-center justify-center text-primary">
             <Cpu size={20} />
           </div>
@@ -1440,7 +2063,12 @@ const StrategyCard = ({ strat, isSelected, onToggle }: { strat: any, isSelected:
           </div>
         </div>
       </div>
-      <h3 className="text-lg font-bold text-on-surface mb-1">{strat.name}</h3>
+      <div className="flex items-baseline gap-2 mb-1">
+        <h3 className="text-lg font-bold text-on-surface">{strat.name}</h3>
+        <span className="text-[8px] font-black uppercase text-tertiary bg-tertiary/10 px-1.5 py-0.5 rounded border border-tertiary/20">
+          Latest
+        </span>
+      </div>
       <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest mb-6">Version {strat.version}</p>
       
       <div className="grid grid-cols-2 gap-4 mb-6">
@@ -1559,20 +2187,34 @@ const StrategyCard = ({ strat, isSelected, onToggle }: { strat: any, isSelected:
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden mb-6"
           >
-            <div className="bg-surface-container-lowest/50 rounded-lg p-4 border border-outline-variant/10">
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-primary mb-4 flex items-center gap-2">
-                <History size={12} />
-                Version History
-              </h4>
-              <div className="space-y-4">
+            <div className="bg-surface-container-lowest/50 rounded-lg p-5 border border-outline-variant/10">
+              <div className="flex items-center justify-between mb-6">
+                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary flex items-center gap-2">
+                  <History size={12} />
+                  Version Control Log
+                </h4>
+                <span className="text-[9px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container-high px-2 py-0.5 rounded">
+                  {strat.versionHistory.length} Releases
+                </span>
+              </div>
+              <div className="space-y-6">
                 {strat.versionHistory.map((v: any, idx: number) => (
-                  <div key={idx} className="relative pl-4 border-l border-outline-variant/20">
-                    <div className="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-primary/40" />
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="text-[10px] font-bold text-on-surface">{v.version}</span>
-                      <span className="text-[9px] font-medium text-on-surface-variant">{v.date}</span>
+                  <div key={idx} className="relative pl-6 border-l-2 border-outline-variant/10 group/item">
+                    <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-surface-container border-2 border-outline-variant/20 flex items-center justify-center group-hover/item:border-primary/50 transition-colors">
+                      <div className="w-1.5 h-1.5 rounded-full bg-on-surface-variant group-hover/item:bg-primary transition-colors" />
                     </div>
-                    <p className="text-[10px] text-on-surface-variant leading-relaxed italic">"{v.changelog}"</p>
+                    <div className="flex flex-col gap-1">
+                      <div className="flex justify-between items-baseline">
+                        <span className="text-xs font-black text-on-surface tracking-tight">{v.version}</span>
+                        <span className="text-[9px] font-bold text-on-surface-variant uppercase tracking-widest">{v.date}</span>
+                      </div>
+                      <div className="mt-1">
+                        <span className="text-[8px] font-black uppercase tracking-widest text-primary/60 block mb-1">Changelog</span>
+                        <p className="text-[11px] text-on-surface-variant leading-relaxed font-medium">
+                          {v.changelog}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1588,10 +2230,19 @@ const StrategyCard = ({ strat, isSelected, onToggle }: { strat: any, isSelected:
             className="overflow-hidden mb-6"
           >
             <div className="bg-surface-container-lowest/50 rounded-lg p-4 border border-outline-variant/10">
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-primary mb-4 flex items-center gap-2">
-                <Sliders size={12} />
-                Strategy Parameters
-              </h4>
+              <div className="flex justify-between items-center mb-4">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                  <Sliders size={12} />
+                  Strategy Parameters
+                </h4>
+                <button 
+                  onClick={() => setIsEditModalOpen(true)}
+                  className="text-[9px] font-black uppercase tracking-widest text-primary hover:text-primary/80 transition-colors flex items-center gap-1.5 px-2 py-1 rounded bg-primary/5 border border-primary/10"
+                >
+                  <Settings2 size={10} />
+                  Tune Logic
+                </button>
+              </div>
               <div className="grid grid-cols-1 gap-2">
                 {strat.parameters && typeof strat.parameters === 'object' ? (
                   Object.entries(strat.parameters).map(([key, value]) => (
@@ -1610,6 +2261,19 @@ const StrategyCard = ({ strat, isSelected, onToggle }: { strat: any, isSelected:
           </motion.div>
         )}
       </AnimatePresence>
+
+      <EditParametersModal 
+        isOpen={isEditModalOpen} 
+        onClose={() => setIsEditModalOpen(false)} 
+        strat={strat} 
+        onSave={(newParams) => onUpdate?.(strat.name, newParams)} 
+      />
+
+      <BacktestModal 
+        isOpen={isBacktestModalOpen}
+        onClose={() => setIsBacktestModalOpen(false)}
+        strat={strat}
+      />
 
       <div className="flex items-center justify-between pt-6 border-t border-outline-variant/10 mt-auto">
         <div className="flex items-center gap-2">
@@ -1668,6 +2332,14 @@ const StrategyCard = ({ strat, isSelected, onToggle }: { strat: any, isSelected:
             <BarChart3 size={14} />
             <span className="text-[9px] font-black uppercase tracking-widest">Audit</span>
           </button>
+          <button 
+            onClick={() => setIsBacktestModalOpen(true)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded transition-all border bg-surface-container-high/50 text-on-surface-variant border-outline-variant/10 hover:text-primary hover:border-primary/30"
+            title="Run Backtest"
+          >
+            <FlaskConical size={14} />
+            <span className="text-[9px] font-black uppercase tracking-widest">Backtest</span>
+          </button>
           <button className="flex items-center gap-2 px-3 py-1.5 rounded transition-all border bg-surface-container-high/50 text-on-surface-variant border-outline-variant/10 hover:text-on-surface hover:border-outline-variant/30">
             <Settings size={14} />
             <span className="text-[9px] font-black uppercase tracking-widest">Setup</span>
@@ -1678,124 +2350,245 @@ const StrategyCard = ({ strat, isSelected, onToggle }: { strat: any, isSelected:
   );
 };
 
+const INITIAL_STRATEGIES = [
+  { 
+    name: 'Gold Mean Reversion', 
+    version: 'v4.2.1', 
+    status: 'Active', 
+    winRate: '68%', 
+    profit: '+$14.2k', 
+    risk: 'Low', 
+    sharpe: '2.1', 
+    drawdown: '4.2%', 
+    history: [12.1, 12.5, 13.2, 12.8, 13.5, 14.0, 14.2],
+    parameters: {
+      'MA Period': '20',
+      'RSI Threshold': '30/70',
+      'Stop Loss': '1.5%',
+      'Take Profit': '3.0%',
+      'Max Positions': '5'
+    },
+    versionHistory: [
+      { version: 'v4.2.1', date: '2026-03-15', changelog: 'Optimized entry logic for low volatility periods.' },
+      { version: 'v4.2.0', date: '2026-02-28', changelog: 'Added multi-timeframe confirmation filters.' },
+      { version: 'v4.1.5', date: '2026-01-10', changelog: 'Initial v4 release with improved risk management.' }
+    ],
+    performanceData: {
+      '7d': Array.from({ length: 7 }, (_, i) => ({ day: i + 1, pnl: 12 + Math.random() * 3, winRate: 65 + Math.random() * 5, drawdown: 3 + Math.random() * 2 })),
+      '30d': Array.from({ length: 30 }, (_, i) => ({ day: i + 1, pnl: 10 + Math.random() * 10, winRate: 60 + Math.random() * 15, drawdown: 2 + Math.random() * 5 })),
+      '90d': Array.from({ length: 90 }, (_, i) => ({ day: i + 1, pnl: 5 + Math.random() * 25, winRate: 55 + Math.random() * 25, drawdown: 1 + Math.random() * 8 }))
+    }
+  },
+  { 
+    name: 'Obsidian Scalper', 
+    version: 'v2.0.0', 
+    status: 'Active', 
+    winRate: '62%', 
+    profit: '-$1.2k', 
+    risk: 'High', 
+    sharpe: '1.4', 
+    drawdown: '12.5%', 
+    history: [0.5, -0.2, -0.8, -1.5, -1.0, -1.4, -1.2],
+    parameters: {
+      'Scalp Range': '5-10 pips',
+      'Entry Logic': 'Momentum',
+      'Stop Loss': '5 pips',
+      'Take Profit': '8 pips',
+      'Max Spread': '1.2'
+    },
+    versionHistory: [
+      { version: 'v2.0.0', date: '2026-03-20', changelog: 'Complete rewrite of the execution engine.' },
+      { version: 'v1.8.2', date: '2026-02-05', changelog: 'Fixed slippage calculation bug.' }
+    ],
+    performanceAlert: 'Significant drawdown detected in last 48h.',
+    performanceData: {
+      '7d': Array.from({ length: 7 }, (_, i) => ({ day: i + 1, pnl: 0.5 - i * 0.3, winRate: 60 - Math.random() * 10, drawdown: 5 + i * 1.5 })),
+      '30d': Array.from({ length: 30 }, (_, i) => ({ day: i + 1, pnl: 2 - i * 0.1, winRate: 65 - Math.random() * 15, drawdown: 3 + i * 0.4 })),
+      '90d': Array.from({ length: 90 }, (_, i) => ({ day: i + 1, pnl: 5 - i * 0.05, winRate: 70 - Math.random() * 20, drawdown: 2 + i * 0.1 }))
+    }
+  },
+  { 
+    name: 'London Breakout', 
+    version: 'v1.5.4', 
+    status: 'Standby', 
+    winRate: '71%', 
+    profit: '+$8.4k', 
+    risk: 'Medium', 
+    sharpe: '1.8', 
+    drawdown: '6.8%', 
+    history: [6.5, 6.8, 7.2, 7.5, 7.8, 8.2, 8.4],
+    parameters: {
+      'Session': 'London',
+      'Breakout Level': 'Previous High',
+      'Stop Loss': '20 pips',
+      'Take Profit': '40 pips',
+      'Trailing Stop': '10 pips'
+    },
+    versionHistory: [
+      { version: 'v1.5.4', date: '2026-03-10', changelog: 'Adjusted stop loss parameters for current market conditions.' },
+      { version: 'v1.5.0', date: '2026-01-25', changelog: 'Added support for additional currency pairs.' }
+    ],
+    performanceAlert: 'Volatility spike detected. Risk parameters adjusted.',
+    performanceData: {
+      '7d': Array.from({ length: 7 }, (_, i) => ({ day: i + 1, pnl: 6.5 + i * 0.3, winRate: 70 + Math.random() * 5, drawdown: 6 + Math.random() * 1 })),
+      '30d': Array.from({ length: 30 }, (_, i) => ({ day: i + 1, pnl: 4 + i * 0.2, winRate: 68 + Math.random() * 8, drawdown: 5 + Math.random() * 2 })),
+      '90d': Array.from({ length: 90 }, (_, i) => ({ day: i + 1, pnl: 2 + i * 0.1, winRate: 65 + Math.random() * 12, drawdown: 4 + Math.random() * 4 }))
+    }
+  },
+  { 
+    name: 'Volatility Arb', 
+    version: 'v0.9.2', 
+    status: 'Error', 
+    winRate: '45%', 
+    profit: '-$4.5k', 
+    risk: 'High', 
+    sharpe: '0.8', 
+    drawdown: '18.2%', 
+    history: [1.2, 0.8, 0.5, -1.2, -2.5, -3.8, -4.5],
+    parameters: {
+      'Asset': 'VIX',
+      'Strategy': 'Arbitrage',
+      'Stop Loss': '5.0%',
+      'Take Profit': '10.0%',
+      'Max Leverage': '10x'
+    },
+    versionHistory: [
+      { version: 'v0.9.2', date: '2026-03-25', changelog: 'Beta release for volatility arbitrage.' }
+    ],
+    performanceAlert: 'Critical connection failure to data provider.',
+    performanceData: {
+      '7d': Array.from({ length: 7 }, (_, i) => ({ day: i + 1, pnl: 1.2 - i * 1, winRate: 50 - i * 5, drawdown: 5 + i * 2 })),
+      '30d': Array.from({ length: 30 }, (_, i) => ({ day: i + 1, pnl: 5 - i * 0.3, winRate: 60 - i * 1, drawdown: 3 + i * 0.5 })),
+      '90d': Array.from({ length: 90 }, (_, i) => ({ day: i + 1, pnl: 10 - i * 0.15, winRate: 65 - i * 0.5, drawdown: 2 + i * 0.2 }))
+    }
+  }
+];
+
+const AIStrategyGeneratorModal = ({ isOpen, onClose, onGenerate }: { isOpen: boolean, onClose: () => void, onGenerate: (strat: any) => void }) => {
+  const [prompt, setPrompt] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleGenerate = async () => {
+    if (!prompt.trim()) return;
+    setIsGenerating(true);
+    
+    // Simulate AI generation
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    
+    const newStrat = {
+      name: prompt.split(' ').slice(0, 2).join(' ') + ' AI',
+      version: 'v1.0.0-AI',
+      status: 'Standby',
+      winRate: (50 + Math.random() * 20).toFixed(1) + '%',
+      profit: '+$0.0k',
+      risk: Math.random() > 0.5 ? 'Medium' : 'Low',
+      sharpe: (1.5 + Math.random()).toFixed(1),
+      drawdown: (2 + Math.random() * 5).toFixed(1) + '%',
+      history: [0],
+      parameters: {
+        'AI Confidence': '85%',
+        'Neural Depth': '12 Layers',
+        'Stop Loss': '1.2%',
+        'Take Profit': '2.5%',
+        'Risk Model': 'Adaptive'
+      },
+      versionHistory: [
+        { version: 'v1.0.0-AI', date: new Date().toISOString().split('T')[0], changelog: 'AI generated strategy based on prompt: ' + prompt }
+      ],
+      performanceData: {
+        '7d': [], '30d': [], '90d': []
+      }
+    };
+
+    onGenerate(newStrat);
+    setIsGenerating(false);
+    onClose();
+    setPrompt('');
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div 
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      >
+        <motion.div 
+          initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
+          className="bg-surface-container border border-outline-variant/20 rounded-xl w-full max-w-lg overflow-hidden shadow-2xl"
+        >
+          <div className="p-6 border-b border-outline-variant/10 flex justify-between items-center bg-surface-container-high">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded bg-primary/10 flex items-center justify-center text-primary">
+                <Cpu size={20} />
+              </div>
+              <div>
+                <h2 className="text-lg font-black uppercase tracking-tighter text-on-surface">AI Strategy Generator</h2>
+                <p className="text-[10px] text-on-surface-variant uppercase font-bold tracking-widest">Natural Language to Algorithm</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="text-on-surface-variant hover:text-on-surface transition-colors">
+              <X size={24} />
+            </button>
+          </div>
+          <div className="p-8 space-y-6">
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase tracking-widest text-primary">Describe your strategy</label>
+              <textarea 
+                value={prompt}
+                onChange={e => setPrompt(e.target.value)}
+                placeholder="e.g., A trend-following strategy for Gold using RSI and 200-day EMA with tight risk management..."
+                className="w-full h-32 bg-surface-container-lowest border border-outline-variant/20 rounded-lg p-4 text-sm text-on-surface focus:outline-none focus:border-primary resize-none custom-scrollbar"
+              />
+            </div>
+            <div className="bg-primary/5 p-4 rounded-lg border border-primary/10">
+              <p className="text-[10px] text-primary font-bold uppercase tracking-widest leading-relaxed">
+                AURUM AI will analyze your prompt, select optimal indicators, and configure risk parameters for institutional execution.
+              </p>
+            </div>
+            <button 
+              onClick={handleGenerate}
+              disabled={isGenerating || !prompt.trim()}
+              className="w-full bg-primary text-on-primary py-4 rounded font-black text-xs uppercase tracking-widest hover:brightness-110 transition-all shadow-xl shadow-primary/20 disabled:opacity-50 flex items-center justify-center gap-3"
+            >
+              {isGenerating ? (
+                <>
+                  <Activity size={18} className="animate-spin" />
+                  Neural Synthesis in Progress...
+                </>
+              ) : (
+                <>
+                  <Zap size={18} />
+                  Generate Algorithm
+                </>
+              )}
+            </button>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
 const StrategiesScreen = ({ setScreen }: { setScreen: (s: Screen) => void }) => {
   const [selectedStrats, setSelectedStrats] = useState<string[]>([]);
   const [showComparison, setShowComparison] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isAIModalOpen, setIsAIModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'All' | 'Active' | 'Standby' | 'Error'>('All');
+  const [sortBy, setSortBy] = useState<'name' | 'profit' | 'winRate' | 'risk'>('name');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
-  const [strategies, setStrategies] = useState([
-    { 
-      name: 'Gold Mean Reversion', 
-      version: 'v4.2.1', 
-      status: 'Active', 
-      winRate: '68%', 
-      profit: '+$14.2k', 
-      risk: 'Low', 
-      sharpe: '2.1', 
-      drawdown: '4.2%', 
-      history: [12.1, 12.5, 13.2, 12.8, 13.5, 14.0, 14.2],
-      parameters: {
-        'MA Period': '20',
-        'RSI Threshold': '30/70',
-        'Stop Loss': '1.5%',
-        'Take Profit': '3.0%',
-        'Max Positions': '5'
-      },
-      versionHistory: [
-        { version: 'v4.2.1', date: '2026-03-15', changelog: 'Optimized entry logic for low volatility periods.' },
-        { version: 'v4.2.0', date: '2026-02-28', changelog: 'Added multi-timeframe confirmation filters.' },
-        { version: 'v4.1.5', date: '2026-01-10', changelog: 'Initial v4 release with improved risk management.' }
-      ],
-      performanceData: {
-        '7d': Array.from({ length: 7 }, (_, i) => ({ day: i + 1, pnl: 12 + Math.random() * 3, winRate: 65 + Math.random() * 5, drawdown: 3 + Math.random() * 2 })),
-        '30d': Array.from({ length: 30 }, (_, i) => ({ day: i + 1, pnl: 10 + Math.random() * 10, winRate: 60 + Math.random() * 15, drawdown: 2 + Math.random() * 5 })),
-        '90d': Array.from({ length: 90 }, (_, i) => ({ day: i + 1, pnl: 5 + Math.random() * 25, winRate: 55 + Math.random() * 25, drawdown: 1 + Math.random() * 8 }))
-      }
-    },
-    { 
-      name: 'Obsidian Scalper', 
-      version: 'v2.0.0', 
-      status: 'Active', 
-      winRate: '62%', 
-      profit: '-$1.2k', 
-      risk: 'High', 
-      sharpe: '1.4', 
-      drawdown: '12.5%', 
-      history: [0.5, -0.2, -0.8, -1.5, -1.0, -1.4, -1.2],
-      parameters: {
-        'Scalp Range': '5-10 pips',
-        'Entry Logic': 'Momentum',
-        'Stop Loss': '5 pips',
-        'Take Profit': '8 pips',
-        'Max Spread': '1.2'
-      },
-      versionHistory: [
-        { version: 'v2.0.0', date: '2026-03-20', changelog: 'Complete rewrite of the execution engine.' },
-        { version: 'v1.8.2', date: '2026-02-05', changelog: 'Fixed slippage calculation bug.' }
-      ],
-      performanceAlert: 'Significant drawdown detected in last 48h.',
-      performanceData: {
-        '7d': Array.from({ length: 7 }, (_, i) => ({ day: i + 1, pnl: 0.5 - i * 0.3, winRate: 60 - Math.random() * 10, drawdown: 5 + i * 1.5 })),
-        '30d': Array.from({ length: 30 }, (_, i) => ({ day: i + 1, pnl: 2 - i * 0.1, winRate: 65 - Math.random() * 15, drawdown: 3 + i * 0.4 })),
-        '90d': Array.from({ length: 90 }, (_, i) => ({ day: i + 1, pnl: 5 - i * 0.05, winRate: 70 - Math.random() * 20, drawdown: 2 + i * 0.1 }))
-      }
-    },
-    { 
-      name: 'London Breakout', 
-      version: 'v1.5.4', 
-      status: 'Standby', 
-      winRate: '71%', 
-      profit: '+$8.4k', 
-      risk: 'Medium', 
-      sharpe: '1.8', 
-      drawdown: '6.8%', 
-      history: [6.5, 6.8, 7.2, 7.5, 7.8, 8.2, 8.4],
-      parameters: {
-        'Session': 'London',
-        'Breakout Level': 'Previous High',
-        'Stop Loss': '20 pips',
-        'Take Profit': '40 pips',
-        'Trailing Stop': '10 pips'
-      },
-      versionHistory: [
-        { version: 'v1.5.4', date: '2026-03-10', changelog: 'Adjusted stop loss parameters for current market conditions.' },
-        { version: 'v1.5.0', date: '2026-01-25', changelog: 'Added support for additional currency pairs.' }
-      ],
-      performanceAlert: 'Volatility spike detected. Risk parameters adjusted.',
-      performanceData: {
-        '7d': Array.from({ length: 7 }, (_, i) => ({ day: i + 1, pnl: 6.5 + i * 0.3, winRate: 70 + Math.random() * 5, drawdown: 6 + Math.random() * 1 })),
-        '30d': Array.from({ length: 30 }, (_, i) => ({ day: i + 1, pnl: 4 + i * 0.2, winRate: 68 + Math.random() * 8, drawdown: 5 + Math.random() * 2 })),
-        '90d': Array.from({ length: 90 }, (_, i) => ({ day: i + 1, pnl: 2 + i * 0.1, winRate: 65 + Math.random() * 12, drawdown: 4 + Math.random() * 4 }))
-      }
-    },
-    { 
-      name: 'Volatility Arb', 
-      version: 'v0.9.2', 
-      status: 'Error', 
-      winRate: '45%', 
-      profit: '-$4.5k', 
-      risk: 'High', 
-      sharpe: '0.8', 
-      drawdown: '18.2%', 
-      history: [1.2, 0.8, 0.5, -1.2, -2.5, -3.8, -4.5],
-      parameters: {
-        'Asset': 'VIX',
-        'Strategy': 'Arbitrage',
-        'Stop Loss': '5.0%',
-        'Take Profit': '10.0%',
-        'Max Leverage': '10x'
-      },
-      versionHistory: [
-        { version: 'v0.9.2', date: '2026-03-25', changelog: 'Beta release for volatility arbitrage.' }
-      ],
-      performanceAlert: 'Critical connection failure to data provider.',
-      performanceData: {
-        '7d': Array.from({ length: 7 }, (_, i) => ({ day: i + 1, pnl: 1.2 - i * 1, winRate: 50 - i * 5, drawdown: 5 + i * 2 })),
-        '30d': Array.from({ length: 30 }, (_, i) => ({ day: i + 1, pnl: 5 - i * 0.3, winRate: 60 - i * 1, drawdown: 3 + i * 0.5 })),
-        '90d': Array.from({ length: 90 }, (_, i) => ({ day: i + 1, pnl: 10 - i * 0.15, winRate: 65 - i * 0.5, drawdown: 2 + i * 0.2 }))
-      }
-    }
-  ]);
+  const [strategies, setStrategies] = useState<any[]>(() => {
+    const saved = localStorage.getItem('aurum_strategies');
+    return saved ? JSON.parse(saved) : INITIAL_STRATEGIES;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('aurum_strategies', JSON.stringify(strategies));
+  }, [strategies]);
 
   const toggleSelection = (name: string) => {
     setSelectedStrats(prev => 
@@ -1803,10 +2596,91 @@ const StrategiesScreen = ({ setScreen }: { setScreen: (s: Screen) => void }) => 
     );
   };
 
+  const filteredStrategies = strategies
+    .filter(s => {
+      const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesStatus = statusFilter === 'All' || s.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    })
+    .sort((a, b) => {
+      let valA: any = a[sortBy];
+      let valB: any = b[sortBy];
+
+      if (sortBy === 'profit') {
+        valA = parseFloat(a.profit.replace('$', '').replace('k', '').replace('+', ''));
+        valB = parseFloat(b.profit.replace('$', '').replace('k', '').replace('+', ''));
+      } else if (sortBy === 'winRate') {
+        valA = parseFloat(a.winRate);
+        valB = parseFloat(b.winRate);
+      }
+
+      if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+      if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+      return 0;
+    });
+
   const selectedData = strategies.filter(s => selectedStrats.includes(s.name));
 
   const handleCreateStrategy = (newStrat: any) => {
     setStrategies([newStrat, ...strategies]);
+  };
+
+  const handleUpdateStrategy = (name: string, newParams: any) => {
+    setStrategies(prev => prev.map(s => s.name === name ? { ...s, parameters: newParams } : s));
+  };
+
+  const handleBulkStatusUpdate = (newStatus: 'Active' | 'Standby') => {
+    setStrategies(prev => prev.map(s => 
+      selectedStrats.includes(s.name) ? { ...s, status: newStatus } : s
+    ));
+  };
+
+  const handleBulkDelete = () => {
+    setStrategies(prev => prev.filter(s => !selectedStrats.includes(s.name)));
+    setSelectedStrats([]);
+  };
+
+  const handleBulkBacktest = () => {
+    setScreen('backtest-lab');
+  };
+
+  const handleBulkExport = () => {
+    const selected = strategies.filter(s => selectedStrats.includes(s.name));
+    if (selected.length === 0) return;
+
+    const headers = ['Name', 'Version', 'Status', 'Win Rate', 'Profit', 'Risk', 'Sharpe', 'Drawdown'];
+    const csvRows = [
+      headers.join(','),
+      ...selected.map(s => [
+        s.name,
+        s.version,
+        s.status,
+        s.winRate,
+        s.profit.replace('$', '').replace(',', ''),
+        s.risk,
+        s.sharpe,
+        s.drawdown
+      ].join(','))
+    ];
+
+    const csvContent = csvRows.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `aurum_strategies_export_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedStrats.length === strategies.length) {
+      setSelectedStrats([]);
+    } else {
+      setSelectedStrats(strategies.map(s => s.name));
+    }
   };
 
   return (
@@ -1822,6 +2696,13 @@ const StrategiesScreen = ({ setScreen }: { setScreen: (s: Screen) => void }) => 
           <p className="text-on-surface-variant text-sm font-medium uppercase tracking-widest">Logic Orchestration & Parameter Tuning</p>
         </div>
         <div className="flex gap-4">
+          <button 
+            onClick={() => setIsAIModalOpen(true)}
+            className="bg-surface-container-high text-primary px-6 py-2.5 rounded-sm font-bold flex items-center gap-2 hover:bg-surface-bright transition-all border border-primary/20"
+          >
+            <Cpu size={16} />
+            AI GENERATOR
+          </button>
           <button 
             onClick={() => setScreen('backtest-lab')}
             className="bg-surface-container-high text-on-surface px-6 py-2.5 rounded-sm font-bold flex items-center gap-2 hover:bg-surface-bright transition-all border border-outline-variant/20"
@@ -1848,6 +2729,64 @@ const StrategiesScreen = ({ setScreen }: { setScreen: (s: Screen) => void }) => 
         </div>
       </header>
 
+      <AIStrategyGeneratorModal 
+        isOpen={isAIModalOpen} 
+        onClose={() => setIsAIModalOpen(false)} 
+        onGenerate={handleCreateStrategy} 
+      />
+
+      <div className="flex flex-wrap items-center gap-4 bg-surface-container-low p-4 rounded-xl border border-outline-variant/10">
+        <div className="flex-1 min-w-[240px] relative">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+          <input 
+            type="text" 
+            placeholder="Search strategies..." 
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="w-full bg-surface-container-lowest border border-outline-variant/20 rounded-sm pl-10 pr-4 py-2 text-sm text-on-surface focus:outline-none focus:border-primary transition-all"
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Status:</span>
+          <div className="flex gap-1">
+            {(['All', 'Active', 'Standby', 'Error'] as const).map(status => (
+              <button 
+                key={status}
+                onClick={() => setStatusFilter(status)}
+                className={cn(
+                  "px-3 py-1 rounded-sm text-[10px] font-bold uppercase transition-all border",
+                  statusFilter === status 
+                    ? "bg-primary text-on-primary border-primary" 
+                    : "bg-surface-container-high text-on-surface-variant border-outline-variant/10 hover:text-on-surface"
+                )}
+              >
+                {status}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="h-6 w-px bg-outline-variant/20 mx-2" />
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Sort:</span>
+          <select 
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value as any)}
+            className="bg-surface-container-lowest border border-outline-variant/20 rounded-sm px-3 py-1 text-[10px] font-bold uppercase text-on-surface focus:outline-none focus:border-primary"
+          >
+            <option value="name">Name</option>
+            <option value="profit">PnL</option>
+            <option value="winRate">Win Rate</option>
+            <option value="risk">Risk</option>
+          </select>
+          <button 
+            onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+            className="p-1 text-on-surface-variant hover:text-on-surface transition-colors"
+          >
+            {sortOrder === 'asc' ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />}
+          </button>
+        </div>
+      </div>
+
       {selectedStrats.length > 0 && (
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
@@ -1855,16 +2794,64 @@ const StrategiesScreen = ({ setScreen }: { setScreen: (s: Screen) => void }) => 
           className="bg-surface-container-low p-6 rounded-xl border border-outline-variant/10 shadow-sm"
         >
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-on-surface-variant flex items-center gap-2">
-              <Activity size={12} className="text-primary" />
-              Live Selection Metrics ({selectedStrats.length})
-            </h3>
-            <button 
-              onClick={() => setSelectedStrats([])}
-              className="text-[10px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-widest"
-            >
-              Clear Selection
-            </button>
+            <div className="flex items-center gap-6">
+              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-on-surface-variant flex items-center gap-2">
+                <Activity size={12} className="text-primary" />
+                Live Selection Metrics ({selectedStrats.length})
+              </h3>
+              <div className="h-4 w-px bg-outline-variant/20" />
+              <div className="flex gap-3">
+                <button 
+                  onClick={() => handleBulkStatusUpdate('Active')}
+                  className="text-[10px] font-bold text-tertiary hover:text-tertiary/80 transition-colors uppercase tracking-widest flex items-center gap-1.5"
+                >
+                  <div className="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse" />
+                  Activate Selected
+                </button>
+                <button 
+                  onClick={() => handleBulkStatusUpdate('Standby')}
+                  className="text-[10px] font-bold text-on-surface-variant hover:text-on-surface transition-colors uppercase tracking-widest flex items-center gap-1.5"
+                >
+                  <div className="w-1.5 h-1.5 rounded-full bg-on-surface-variant" />
+                  Deactivate Selected
+                </button>
+                <button 
+                  onClick={handleBulkBacktest}
+                  className="text-[10px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-widest flex items-center gap-1.5"
+                >
+                  <FlaskConical size={12} />
+                  Backtest Selected
+                </button>
+                <button 
+                  onClick={handleBulkExport}
+                  className="text-[10px] font-bold text-tertiary hover:text-tertiary/80 transition-colors uppercase tracking-widest flex items-center gap-1.5"
+                >
+                  <Download size={12} />
+                  Export Selected
+                </button>
+                <button 
+                  onClick={handleBulkDelete}
+                  className="text-[10px] font-bold text-error hover:text-error/80 transition-colors uppercase tracking-widest flex items-center gap-1.5"
+                >
+                  <X size={12} />
+                  Delete Selected
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <button 
+                onClick={toggleSelectAll}
+                className="text-[10px] font-bold text-on-surface-variant hover:text-on-surface transition-colors uppercase tracking-widest"
+              >
+                {selectedStrats.length === strategies.length ? 'Deselect All' : 'Select All'}
+              </button>
+              <button 
+                onClick={() => setSelectedStrats([])}
+                className="text-[10px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-widest"
+              >
+                Clear Selection
+              </button>
+            </div>
           </div>
           
           <div className="grid grid-cols-12 gap-8">
@@ -2058,12 +3045,13 @@ const StrategiesScreen = ({ setScreen }: { setScreen: (s: Screen) => void }) => 
       </AnimatePresence>
 
       <div className="grid grid-cols-12 gap-6">
-        {strategies.map((strat) => (
+        {filteredStrategies.map((strat) => (
           <StrategyCard 
             key={strat.name} 
             strat={strat} 
             isSelected={selectedStrats.includes(strat.name)} 
             onToggle={toggleSelection} 
+            onUpdate={handleUpdateStrategy}
           />
         ))}
       </div>
@@ -2510,13 +3498,13 @@ const AdminTeamScreen = () => (
   </div>
 );
 
-const renderScreenLogic = (activeScreen: Screen, setScreen: (s: Screen) => void) => {
+const renderScreenLogic = (activeScreen: Screen, setScreen: (s: Screen) => void, isBotRunning: boolean, setIsBotRunning: (b: boolean) => void) => {
   switch (activeScreen) {
-    case 'dashboard': return <DashboardScreen />;
+    case 'dashboard': return <DashboardScreen isBotRunning={isBotRunning} setIsBotRunning={setIsBotRunning} />;
     case 'markets': return <MarketsScreen />;
     case 'analytics': return <AnalyticsScreen />;
     case 'risk-hub': return <RiskHubScreen />;
-    case 'bot-operator': return <BotOperatorScreen />;
+    case 'bot-operator': return <BotOperatorScreen isBotRunning={isBotRunning} setIsBotRunning={setIsBotRunning} />;
     case 'audit-log': return <AuditLogScreen />;
     case 'broker': return <BrokerScreen />;
     case 'strategies': return <StrategiesScreen setScreen={setScreen} />;
@@ -2539,9 +3527,10 @@ const RiskHubScreenWrapper = () => <RiskHubScreen />;
 
 // --- Main App Component ---
 
-export default function App() {
+function App() {
   const [activeScreen, setScreen] = useState<Screen>('dashboard');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isBotRunning, setIsBotRunning] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -2557,7 +3546,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const renderScreen = () => renderScreenLogic(activeScreen, setScreen);
+  const renderScreen = () => renderScreenLogic(activeScreen, setScreen, isBotRunning, setIsBotRunning);
 
   return (
     <div className="min-h-screen bg-surface flex">
@@ -2594,3 +3583,5 @@ export default function App() {
     </div>
   );
 }
+
+export default App;
